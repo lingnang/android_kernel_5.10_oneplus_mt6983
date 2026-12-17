@@ -30,6 +30,13 @@ jobs:
           sparse-checkout: |
             scripts
             docs
+            Kconfig
+            arch/arm64/configs
+            drivers/usb
+            drivers/hid
+            drivers/net/wireless
+            net/wireless
+            net/mac80211
           sparse-checkout-cone-mode: true
 
       - name: Validate shell syntax

@@ -38,10 +38,16 @@ The branch is retained as a reference baseline only. No KernelSU, SUSFS, NetHunt
 
 - [x] Android 16 Ace 2V branch located in the public OnePlusOSS kernel repository.
 - [x] Owner fork development branch exists.
+- [x] USB gadget, MTU3, HID, wireless-stack and external Wi-Fi driver source audit documented in `docs/USB_WIFI_DRIVER_AUDIT.md`.
 - [ ] Exact 5.10.246 source baseline identified.
 - [ ] Matching vendor module revision verified.
+- [ ] Runtime device metadata and config captured from the handset.
 - [ ] Reproducible stock kernel build completed.
 - [ ] KernelSU Next integration validated.
 - [ ] SUSFS integration validated.
 - [ ] NetHunter USB peripheral drivers validated.
 - [ ] Device boot and recovery tests completed.
+
+## CI scope
+
+The current preflight workflow validates shell syntax, Kconfig symbol declarations, and target metadata. It does not build, package, flash, or boot a kernel. A green preflight result must not be reported as a successful kernel build.

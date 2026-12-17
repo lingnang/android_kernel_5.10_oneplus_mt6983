@@ -1,0 +1,43 @@
+name: Ace 2V NetHunter preflight checks
+
+on:
+  push:
+    branches:
+      - "nethunter/**"
+    paths:
+      - "scripts/**"
+      - "docs/**"
+      - ".github/workflows/preflight.yml"
+  pull_request:
+    branches:
+      - "nethunter/**"
+    paths:
+      - "scripts/**"
+      - "docs/**"
+      - ".github/workflows/preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout preflight files only
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+          sparse-checkout-cone-mode: true
+
+      - name: Validate shell syntax
+        run: bash -n scripts/check-device-kernel.sh
+
+      - name: Validate target metadata
+        run: |
+          grep -q 'PHP110' docs/NETHUNTER_PORT_STATUS.md
+          grep -q '5.10.246' docs/NETHUNTER_PORT_STATUS.md
+          grep -q '5.10.236' docs/NETHUNTER_PORT_STATUS.md
+          echo "Metadata checks passed. This workflow does not build or flash a kernel."

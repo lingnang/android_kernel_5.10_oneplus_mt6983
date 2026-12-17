@@ -35,6 +35,9 @@ jobs:
       - name: Validate shell syntax
         run: bash -n scripts/check-device-kernel.sh
 
+      - name: Audit NetHunter Kconfig declarations
+        run: python3 scripts/audit-nethunter-config.py
+
       - name: Validate target metadata
         run: |
           grep -q 'PHP110' docs/NETHUNTER_PORT_STATUS.md

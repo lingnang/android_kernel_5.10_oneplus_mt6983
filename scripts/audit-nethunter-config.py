@@ -29,15 +29,12 @@ REQUIRED = (
     "USB_OTG",
 )
 
-def parse_args() -> argparse.Namespace:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd(),
                         help="kernel source root (default: current directory)")
     parser.add_argument("--defconfig", default="arch/arm64/configs/k6893v1_64_k510_defconfig")
-    return parser.parse_args()
-
-def main() -> int:
-    args = parse_args()
+    args = parser.parse_args()
     root = args.root.resolve()
     defconfig = root / args.defconfig
     if not defconfig.is_file():
@@ -47,7 +44,7 @@ def main() -> int:
     kconfig_files = [p for p in root.rglob("Kconfig*")
                      if ".git" not in p.parts and p.is_file()]
     declared: set[str] = set()
-    declaration = re.compile(r"^\\s*(?:menuconfig|config)\\s+([A-Z0-9_]+)\\s*$")
+    declaration = re.compile(r"^\s*(?:menuconfig|config)\s+([A-Z0-9_]+)\s*$")
     for path in kconfig_files:
         try:
             for line in path.read_text(errors="replace").splitlines():
@@ -69,7 +66,7 @@ def main() -> int:
     print(f"Kernel source: {root}")
     print(f"Defconfig: {args.defconfig}")
     print(f"Kconfig files scanned: {len(kconfig_files)}")
-    print("\\nSymbol audit (declaration / defconfig seed):")
+    print("\nSymbol audit (declaration / defconfig seed):")
     for name in REQUIRED:
         is_declared = name in declared
         value = values.get(name, "not explicitly set")
@@ -78,9 +75,9 @@ def main() -> int:
             missing.append(name)
 
     if missing:
-        print("\\nERROR: symbols not declared in this source tree: " + ", ".join(missing))
+        print("\nERROR: symbols not declared in this source tree: " + ", ".join(missing))
         return 1
-    print("\\nPASS: all requested symbols exist in Kconfig source.")
+    print("\nPASS: all requested symbols exist in Kconfig source.")
     print("NOTE: values above are defconfig seed entries only; run the vendor build/config flow")
     print("and inspect the resulting .config before enabling features or claiming support.")
     return 0

@@ -95,6 +95,17 @@ jobs:
           set -euxo pipefail
           make O=out ARCH=arm64 LLVM=1 -j2 Image modules dtbs
 
+      - name: Build MediaTek MT6893 internal WLAN module
+        run: |
+          set -euxo pipefail
+          make -C "$GITHUB_WORKSPACE" O="$GITHUB_WORKSPACE/out" \
+            M="$GITHUB_WORKSPACE/modules/vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m" \
+            ARCH=arm64 LLVM=1 KERNEL_OUT="$GITHUB_WORKSPACE/out" \
+            CONFIG_MTK_COMBO_WIFI=m CONFIG_MTK_COMBO_WIFI_HIF=axi \
+            WLAN_CHIP_ID=6893 MTK_COMBO_CHIP=CONNAC2X2_SOC3_0 \
+            MTK_ANDROID_WMT=y MTK_ANDROID_EMI=y \
+            MODULE_NAME=wlan_drv_gen4m_6893 modules
+
       - name: Collect build outputs
         if: success()
         run: |
@@ -103,6 +114,7 @@ jobs:
             \( -name 'Image' -o -name 'Image.gz' -o -name '*.dtb' -o -name '*.dtbo' \) \
             -exec cp --parents {} dist/ \;
           find out -type f -name '*.ko' -exec cp --parents {} dist/ \;
+          find modules/vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m -type f -name '*.ko' -exec cp --parents {} dist/ \;
           cp out/nethunter-final.config dist/
 
       - name: Upload kernel artifacts

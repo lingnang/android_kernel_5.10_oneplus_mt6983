@@ -41,9 +41,13 @@ jobs:
           set -euxo pipefail
           test -d modules/vendor/oplus
           test -d modules/vendor/mediatek
-          ln -s "$GITHUB_WORKSPACE/modules/vendor" "$GITHUB_WORKSPACE/vendor"
-          test -f vendor/oplus/kernel/cpu/oplus_omrg/Kconfig
-          test -f vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m/Makefile
+          # Kernel source symlinks use ../../../vendor and ../../vendor,
+          # which resolve to the parent of GITHUB_WORKSPACE.
+          ln -s "$GITHUB_WORKSPACE/modules/vendor" "$GITHUB_WORKSPACE/../vendor"
+          test -f kernel/oplus_cpu/sched/Kconfig
+          test -f drivers/android/oplus_binder
+          test -f "$GITHUB_WORKSPACE/modules/vendor/oplus/kernel/cpu/oplus_omrg/Kconfig"
+          test -f "$GITHUB_WORKSPACE/modules/vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m/Makefile"
 
       - name: Install build dependencies
         run: |

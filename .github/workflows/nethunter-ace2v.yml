@@ -118,7 +118,7 @@ jobs:
             CONNAC_VER=2_0 MODULE_NAME=wmt_chrdev_wifi_connac2 modules
           make -C "$GITHUB_WORKSPACE" O="$GITHUB_WORKSPACE/out" \
             M="$MOD/wlan/core/gen4m" $COMMON_ARGS \
-            KBUILD_EXTRA_SYMBOLS="$MOD/conninfra/Module.symvers $MOD/connfem/Module.symvers" \
+            KBUILD_EXTRA_SYMBOLS="$MOD/conninfra/Module.symvers $MOD/connfem/Module.symvers $MOD/wlan/adaptor/Module.symvers" \
             CONFIG_MTK_COMBO_WIFI=m CONFIG_MTK_COMBO_WIFI_HIF=axi \
             CONFIG_MTK_WIFI_SNIFFER_RADIOTAP=y \
             WLAN_CHIP_ID=6983 MTK_COMBO_CHIP=CONNAC2X2_SOC3_0 \

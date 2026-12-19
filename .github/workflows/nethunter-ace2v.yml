@@ -52,6 +52,7 @@ jobs:
           test -d drivers/android/oplus_binder
           test -f "$GITHUB_WORKSPACE/modules/vendor/oplus/kernel/cpu/oplus_omrg/Kconfig"
           test -f "$GITHUB_WORKSPACE/modules/vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m/Makefile"
+          test -f arch/arm64/boot/dts/mediatek/k6983v1_64.dts
 
       - name: Integrate SukiSU Nova (pinned upstream revision)
         uses: actions/checkout@v4
@@ -87,13 +88,14 @@ jobs:
           export ARCH=arm64
           export LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-
           mkdir -p out
-          test -f arch/arm64/configs/k6893v1_64_k510_defconfig
-          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- k6893v1_64_k510_defconfig
+          test -f arch/arm64/configs/defconfig
+          test -f arch/arm64/boot/dts/mediatek/k6983v1_64.dts
+          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/nethunter_ace2v.config
           make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           cp out/.config out/nethunter-final.config
-          grep -E '^(CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETFILTER|OVERLAY_FS|USER_NS|NET_NS|KSU|KPM|ATH9K_HTC|CARL9170|RT2800USB|RTL8187|RTL8XXXU)=|# CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETFILTER|OVERLAY_FS|USER_NS|NET_NS|KSU|KPM|ATH9K_HTC|CARL9170|RT2800USB|RTL8187|RTL8XXXU) is not set)' out/.config || true
-          for symbol in CONFIG_KSU CONFIG_KPM CONFIG_CPUSETS CONFIG_ATH9K_HTC CONFIG_CARL9170 CONFIG_RT2800USB CONFIG_RTL8187 CONFIG_RTL8XXXU CONFIG_USB_CONFIGFS_F_HID; do
+          grep -E '^(CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETDEVICES|WLAN|NETFILTER|OVERLAY_FS|USER_NS|NET_NS|KSU|KPM|ATH9K_HTC|CARL9170|RT2800USB|RTL8187|RTL8XXXU|MTK_COMBO_CHIP_CONSYS_6983|PINCTRL_MT6983)=|# CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETDEVICES|WLAN|NETFILTER|OVERLAY_FS|USER_NS|NET_NS|KSU|KPM|ATH9K_HTC|CARL9170|RT2800USB|RTL8187|RTL8XXXU|MTK_COMBO_CHIP_CONSYS_6983|PINCTRL_MT6983) is not set)' out/.config || true
+          for symbol in CONFIG_KSU CONFIG_KPM CONFIG_CPUSETS CONFIG_NETDEVICES CONFIG_WLAN CONFIG_CFG80211 CONFIG_MAC80211 CONFIG_MTK_COMBO_CHIP_CONSYS_6983 CONFIG_PINCTRL_MT6983 CONFIG_ATH9K_HTC CONFIG_CARL9170 CONFIG_RT2800USB CONFIG_RTL8187 CONFIG_RTL8XXXU CONFIG_USB_CONFIGFS_F_HID; do
             grep -Eq "^$symbol=(y|m)$" out/.config || { echo "Required NetHunter symbol missing or disabled: $symbol"; exit 1; }
           done
 
@@ -102,13 +104,13 @@ jobs:
           set -euxo pipefail
           make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- -j2 Image modules dtbs
 
-      - name: Build MediaTek connectivity dependencies and MT6893 WLAN
+      - name: Build MediaTek connectivity dependencies and MT6983 WLAN
         run: |
           set -euxo pipefail
           MOD="$GITHUB_WORKSPACE/modules/vendor/mediatek/kernel_modules/connectivity"
           COMMON_ARGS="ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- KERNEL_OUT=$GITHUB_WORKSPACE/out"
           make -C "$GITHUB_WORKSPACE" O="$GITHUB_WORKSPACE/out" M="$MOD/conninfra" \
-            $COMMON_ARGS CONFIG_MTK_COMBO_CHIP_CONSYS_6893=y modules
+            $COMMON_ARGS CONFIG_MTK_COMBO_CHIP_CONSYS_6983=y modules
           make -C "$GITHUB_WORKSPACE" O="$GITHUB_WORKSPACE/out" M="$MOD/connfem" \
             $COMMON_ARGS modules
           make -C "$GITHUB_WORKSPACE" O="$GITHUB_WORKSPACE/out" M="$MOD/wlan/adaptor" \
@@ -117,7 +119,7 @@ jobs:
             M="$MOD/wlan/core/gen4m" $COMMON_ARGS \
             CONFIG_MTK_COMBO_WIFI=m CONFIG_MTK_COMBO_WIFI_HIF=axi \
             CONFIG_MTK_WIFI_SNIFFER_RADIOTAP=y \
-            WLAN_CHIP_ID=6893 MTK_COMBO_CHIP=CONNAC2X2_SOC3_0 \
+            WLAN_CHIP_ID=6983 MTK_COMBO_CHIP=CONNAC2X2_SOC3_0 \
             MTK_ANDROID_WMT=y MTK_ANDROID_EMI=y \
             MODULE_NAME=wlan_drv_gen4m_6893 modules
 

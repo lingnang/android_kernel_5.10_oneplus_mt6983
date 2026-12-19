@@ -49,6 +49,28 @@ jobs:
           test -f "$GITHUB_WORKSPACE/modules/vendor/oplus/kernel/cpu/oplus_omrg/Kconfig"
           test -f "$GITHUB_WORKSPACE/modules/vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m/Makefile"
 
+      - name: Integrate SukiSU Nova (pinned upstream revision)
+        uses: actions/checkout@v4
+        with:
+          repository: SukiSU-Nova/SukiSU-Nova
+          ref: 4d2be92086794b33afad813e7e032dab99a97623
+          path: KernelSU
+          fetch-depth: 1
+
+      - name: Wire SukiSU into the kernel build
+        run: |
+          set -euxo pipefail
+          test -f KernelSU/kernel/Kconfig
+          test -f KernelSU/kernel/Makefile
+          test ! -e drivers/kernelsu
+          ln -s "$GITHUB_WORKSPACE/KernelSU/kernel" drivers/kernelsu
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || \
+            sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+          grep -q 'CONFIG_KSU' drivers/Makefile || \
+            printf '\nobj-$(CONFIG_KSU) += kernelsu/\n' >> drivers/Makefile
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig
+          grep -q 'CONFIG_KSU' drivers/Makefile
+
       - name: Install build dependencies
         run: |
           sudo apt-get update

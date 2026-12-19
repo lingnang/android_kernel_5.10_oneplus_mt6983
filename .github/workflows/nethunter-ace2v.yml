@@ -1,0 +1,71 @@
+name: Ace 2V NetHunter kernel build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - nethunter/ace2v-mt6893
+    paths:
+      - "arch/arm64/configs/nethunter_ace2v.config"
+      - "arch/arm64/configs/k6893v1_64_k510_defconfig"
+      - ".github/workflows/nethunter-ace2v.yml"
+      - "drivers/**"
+      - "net/**"
+      - "fs/**"
+      - "kernel/**"
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          ref: nethunter/ace2v-mt6893
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache clang flex gcc-aarch64-linux-gnu \
+            libelf-dev libssl-dev lld llvm python3 python3-dev dwarves rsync
+
+      - name: Configure Ace 2V kernel
+        run: |
+          set -euxo pipefail
+          export ARCH=arm64
+          export LLVM=1
+          mkdir -p out
+          make O=out ARCH=arm64 LLVM=1 k6893v1_64_k510_defconfig
+          scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/nethunter_ace2v.config
+          make O=out ARCH=arm64 LLVM=1 olddefconfig
+          cp out/.config out/nethunter-final.config
+          grep -E '^(CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETFILTER|OVERLAY_FS|USER_NS|NET_NS)=|# CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETFILTER|OVERLAY_FS|USER_NS|NET_NS) is not set)' out/.config || true
+
+      - name: Build kernel, modules and device trees
+        run: |
+          set -euxo pipefail
+          make O=out ARCH=arm64 LLVM=1 -j2 Image modules dtbs
+
+      - name: Collect build outputs
+        if: success()
+        run: |
+          mkdir -p dist
+          find out/arch/arm64/boot -maxdepth 3 -type f \
+            \( -name 'Image' -o -name 'Image.gz' -o -name '*.dtb' -o -name '*.dtbo' \) \
+            -exec cp --parents {} dist/ \;
+          find out -type f -name '*.ko' -exec cp --parents {} dist/ \;
+          cp out/nethunter-final.config dist/
+
+      - name: Upload kernel artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ace2v-nethunter-kernel
+          path: dist/
+          if-no-files-found: warn
+          retention-days: 14

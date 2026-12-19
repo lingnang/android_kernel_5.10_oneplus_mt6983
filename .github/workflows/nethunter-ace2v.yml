@@ -81,26 +81,26 @@ jobs:
         run: |
           set -euxo pipefail
           export ARCH=arm64
-          export LLVM=1
+          export LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-
           mkdir -p out
           test -f arch/arm64/configs/k6893v1_64_k510_defconfig
-          make O=out ARCH=arm64 LLVM=1 k6893v1_64_k510_defconfig
+          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- k6893v1_64_k510_defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/nethunter_ace2v.config
-          make O=out ARCH=arm64 LLVM=1 olddefconfig
+          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           cp out/.config out/nethunter-final.config
           grep -E '^(CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETFILTER|OVERLAY_FS|USER_NS|NET_NS)=|# CONFIG_(USB_CONFIGFS|USB_CONFIGFS_F_HID|CFG80211|MAC80211|NETFILTER|OVERLAY_FS|USER_NS|NET_NS) is not set)' out/.config || true
 
       - name: Build kernel, modules and device trees
         run: |
           set -euxo pipefail
-          make O=out ARCH=arm64 LLVM=1 -j2 Image modules dtbs
+          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- -j2 Image modules dtbs
 
       - name: Build MediaTek MT6893 internal WLAN module
         run: |
           set -euxo pipefail
           make -C "$GITHUB_WORKSPACE" O="$GITHUB_WORKSPACE/out" \
             M="$GITHUB_WORKSPACE/modules/vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m" \
-            ARCH=arm64 LLVM=1 KERNEL_OUT="$GITHUB_WORKSPACE/out" \
+            ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- KERNEL_OUT="$GITHUB_WORKSPACE/out" \
             CONFIG_MTK_COMBO_WIFI=m CONFIG_MTK_COMBO_WIFI_HIF=axi \
             WLAN_CHIP_ID=6893 MTK_COMBO_CHIP=CONNAC2X2_SOC3_0 \
             MTK_ANDROID_WMT=y MTK_ANDROID_EMI=y \

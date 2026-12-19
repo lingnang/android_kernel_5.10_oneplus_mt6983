@@ -28,6 +28,23 @@ jobs:
           ref: nethunter/ace2v-mt6893
           fetch-depth: 1
 
+      - name: Checkout matching OPlus and MediaTek modules
+        uses: actions/checkout@v4
+        with:
+          repository: lingnang/android_kernel_modules_oneplus_mt6983
+          ref: nethunter/ace2v-mt6893
+          path: modules
+          fetch-depth: 1
+
+      - name: Link vendor sources required by kernel symlinks
+        run: |
+          set -euxo pipefail
+          test -d modules/vendor/oplus
+          test -d modules/vendor/mediatek
+          ln -s "$GITHUB_WORKSPACE/modules/vendor" "$GITHUB_WORKSPACE/vendor"
+          test -f vendor/oplus/kernel/cpu/oplus_omrg/Kconfig
+          test -f vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m/Makefile
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -40,6 +57,7 @@ jobs:
           export ARCH=arm64
           export LLVM=1
           mkdir -p out
+          test -f arch/arm64/configs/k6893v1_64_k510_defconfig
           make O=out ARCH=arm64 LLVM=1 k6893v1_64_k510_defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/nethunter_ace2v.config
           make O=out ARCH=arm64 LLVM=1 olddefconfig

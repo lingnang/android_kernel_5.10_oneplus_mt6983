@@ -7,7 +7,7 @@ on:
       - nethunter/ace2v-mt6983
     paths:
       - "arch/arm64/configs/nethunter_ace2v.config"
-      - "arch/arm64/configs/k6893v1_64_k510_defconfig"
+      - "arch/arm64/configs/mgk_64_k510_defconfig"
       - ".github/workflows/nethunter-ace2v.yml"
       - "drivers/**"
       - "net/**"
@@ -88,9 +88,9 @@ jobs:
           export ARCH=arm64
           export LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-
           mkdir -p out
-          test -f arch/arm64/configs/gki_defconfig
+          test -f arch/arm64/configs/mgk_64_k510_defconfig
           test -f arch/arm64/boot/dts/mediatek/k6983v1_64.dts
-          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- gki_defconfig
+          make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- mgk_64_k510_defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/nethunter_ace2v.config
           make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           cp out/.config out/nethunter-final.config

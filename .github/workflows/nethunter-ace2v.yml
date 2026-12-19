@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - nethunter/ace2v-mt6893
+      - nethunter/ace2v-mt6983
     paths:
       - "arch/arm64/configs/nethunter_ace2v.config"
       - "arch/arm64/configs/k6893v1_64_k510_defconfig"
@@ -29,14 +29,14 @@ jobs:
       - name: Checkout kernel source
         uses: actions/checkout@v4
         with:
-          ref: nethunter/ace2v-mt6893
+          ref: nethunter/ace2v-mt6983
           fetch-depth: 1
 
       - name: Checkout matching OPlus and MediaTek modules
         uses: actions/checkout@v4
         with:
           repository: lingnang/android_kernel_modules_oneplus_mt6983
-          ref: nethunter/ace2v-mt6893
+          ref: nethunter/ace2v-mt6983
           path: modules
           fetch-depth: 1
 
